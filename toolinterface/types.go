@@ -39,4 +39,10 @@ type Definition struct {
 	// ResolveConfirmation, when set, overrides RequiresConfirmation at call
 	// time (code-defined, never user config).
 	ResolveConfirmation ConfirmationResolver
+	// ConfirmationPolicy is the optional static half of the confirmation
+	// contract (ci#1688): the reason shown to the user and whether the approval
+	// request gets its own message. Nil keeps the uniform default (derived
+	// reason, approval folded into the confirm-action payload), so an existing
+	// definition never has to set it.
+	ConfirmationPolicy *ConfirmationPolicy
 }
