@@ -12,13 +12,19 @@ type RunFunc func(input interface{}, init map[string]interface{}) (string, error
 type ConfirmationResolver func(input interface{}, init map[string]interface{}) (requiresConfirmation bool, resolvedResult string)
 
 type Definition struct {
-	Name                           string
-	FunctionName                   string
-	Description                    string
-	AdminOnly                      bool
-	RequiresInit                   bool
-	InitSchema                     map[string]interface{}
-	RequiresConfirmation           bool
+	Name                 string
+	FunctionName         string
+	Description          string
+	AdminOnly            bool
+	RequiresInit         bool
+	InitSchema           map[string]interface{}
+	RequiresConfirmation bool
+	// Repeatable marks an observation or input tool whose every call must be
+	// dispatched even when the exact name+arguments was already invoked in the
+	// same turn (for example computer_use_screenshot/computer_use_key, whose
+	// result reflects new state or whose side effect must happen again). The
+	// core's per-turn duplicate-call cache skips repeatable tools.
+	Repeatable                     bool
 	StopOnFirstConfirmableToolCall bool
 	ConfirmationBlockMessage       string
 	InputType                      interface{}
