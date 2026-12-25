@@ -18,7 +18,7 @@ Migration for existing tool-only subrepos:
 ```go
 package mytool
 
-import "github.com/msgmate-io/go-tool-interface/toolinterface"
+import "git.msgmate.io/open-chat/open-chat-go-tool-interface/toolinterface"
 
 func init() {
 	toolinterface.MustRegister(toolinterface.Definition{
