@@ -2,6 +2,7 @@ package toolinterface
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -15,6 +16,12 @@ func TestConfirmationContractRoundTrip(t *testing.T) {
 		NewConfirmationContract(true, false, "writes outside the workspace", true),
 		NewConfirmationContract(false, true, "autonomous session already approved", false),
 		NewConfirmationContract(true, true, "approval needed", false).WithSeparateMessage(true),
+		func() ConfirmationContract {
+			c := NewConfirmationContract(true, false, "needs admin password", false)
+			c.RequireAdminPassword = true
+			c.AdminPasswordPrompt = "Confirm with your admin password"
+			return c
+		}(),
 	}
 	for _, want := range cases {
 		encoded, err := want.Encode()
@@ -83,12 +90,34 @@ func TestParseConfirmationContractDegrades(t *testing.T) {
 }
 
 func TestConfirmationPolicyOrDefaults(t *testing.T) {
-	if got := ConfirmationPolicyOrDefaults(nil); got.Reason != "" || got.SeparateMessage {
+	if got := ConfirmationPolicyOrDefaults(nil); got.Reason != "" || got.SeparateMessage || got.RequireAdminPassword || got.AdminPasswordPrompt != "" {
 		t.Fatalf("nil policy must be empty: %+v", got)
 	}
-	p := &ConfirmationPolicy{Reason: "needs approval", SeparateMessage: true}
+	p := &ConfirmationPolicy{
+		Reason:               "needs approval",
+		SeparateMessage:      true,
+		RequireAdminPassword: true,
+		AdminPasswordPrompt:  "Confirm with your admin password",
+	}
 	if got := ConfirmationPolicyOrDefaults(p); got != *p {
 		t.Fatalf("declared policy not returned: %+v", got)
+	}
+	encoded, err := json.Marshal(p)
+	if err != nil {
+		t.Fatalf("marshal policy: %v", err)
+	}
+	var decoded ConfirmationPolicy
+	if err := json.Unmarshal(encoded, &decoded); err != nil {
+		t.Fatalf("unmarshal policy: %v", err)
+	}
+	if decoded != *p {
+		t.Fatalf("policy round-trip mismatch:\n got %+v\nwant %+v", decoded, *p)
+	}
+	if !strings.Contains(string(encoded), `"require_admin_password":true`) {
+		t.Fatalf("policy wire key missing: %s", encoded)
+	}
+	if !strings.Contains(string(encoded), `"admin_password_prompt":"Confirm with your admin password"`) {
+		t.Fatalf("admin password prompt wire key missing: %s", encoded)
 	}
 }
 

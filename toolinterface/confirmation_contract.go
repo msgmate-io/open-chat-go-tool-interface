@@ -48,6 +48,12 @@ type ConfirmationContract struct {
 	// SeparateMessage asks consumers to render the approval request as its own
 	// message. It defaults to false (see EmitsSeparateMessage).
 	SeparateMessage bool `json:"separate_message,omitempty"`
+	// RequireAdminPassword carries the tool policy's admin step-up requirement
+	// into the confirm-action payload so the execution endpoint demands the
+	// current admin user's account password before running the tool.
+	RequireAdminPassword bool `json:"require_admin_password,omitempty"`
+	// AdminPasswordPrompt is the optional UI prompt/label for the password.
+	AdminPasswordPrompt string `json:"admin_password_prompt,omitempty"`
 }
 
 // NewConfirmationContract normalises a resolver result into the contract.
@@ -146,6 +152,13 @@ type ConfirmationPolicy struct {
 	// SeparateMessage opts the approval request into its own message. False is
 	// the uniform default.
 	SeparateMessage bool `json:"separate_message,omitempty"`
+	// RequireAdminPassword asks the core confirm-actions execution endpoint to
+	// require the current admin user's account password as a step-up check
+	// before executing the tool. The password is verified server-side and is
+	// never passed to the tool, model, message metadata, or logs.
+	RequireAdminPassword bool `json:"require_admin_password,omitempty"`
+	// AdminPasswordPrompt is the optional UI prompt/label shown to the admin.
+	AdminPasswordPrompt string `json:"admin_password_prompt,omitempty"`
 }
 
 // ConfirmationPolicyOrDefaults returns the declared policy or an empty one, so
